@@ -167,6 +167,13 @@ func (r *router) addRouteAdvanced(rb *RouteBuilder, handler HandlerFunc) {
 		left := strings.Join(r.routes[i].segments, "/")
 		right := strings.Join(r.routes[j].segments, "/")
 
+		if r.routes[i].isPrefix && !r.routes[j].isPrefix {
+			return true
+		}
+		if !r.routes[i].isPrefix && r.routes[j].isPrefix {
+			return false
+		}
+
 		if r.routes[i].isPrefix && r.routes[j].isPrefix {
 			// En los isPrefix se ordena al inverso.
 			return left > right
