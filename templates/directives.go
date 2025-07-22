@@ -2,7 +2,9 @@ package templates
 
 import (
 	"encoding/json"
+	"fmt"
 	"html/template"
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -27,9 +29,11 @@ func FuncMapDefault() template.FuncMap {
 		"min":        minFunc,
 		"max":        maxFunc,
 		"formatDate": formatDate,
-		"dic":        dict,
+		"dict":       dict,
 		"slice":      slice,
 		"contains":   contains,
+		"printf":     fmt.Sprintf,
+		"mod":        func(i, j int) int { return i % j },
 	}
 }
 
@@ -133,10 +137,14 @@ func slice(args ...interface{}) []interface{} {
 	return args
 }
 
-// Contains revisa si un slice de strings contiene un elemento
-func contains(haystack []string, needle string) bool {
-	for _, s := range haystack {
-		if s == needle {
+// contains comprueba si 'needle' está en cualquier slice o array.
+func contains(slice interface{}, needle interface{}) bool {
+	v := reflect.ValueOf(slice)
+	if v.Kind() != reflect.Slice && v.Kind() != reflect.Array {
+		return false
+	}
+	for i := 0; i < v.Len(); i++ {
+		if reflect.DeepEqual(v.Index(i).Interface(), needle) {
 			return true
 		}
 	}

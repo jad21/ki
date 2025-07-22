@@ -1,6 +1,7 @@
 package templates
 
 import (
+	"bytes"
 	"html/template"
 	"testing"
 	"time"
@@ -262,4 +263,80 @@ func TestFormatDate(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestDirectives verifica las directivas dic, slice, contains y mod en plantillas.
+func TestDirectives(t *testing.T) {
+	t.Parallel()
+
+	// Creamos un registro con las funciones registradas por defecto.
+	reg, err := New()
+	if err != nil {
+		t.Fatalf("New() retornó un error inesperado: %v", err)
+	}
+
+	type directiveCase struct {
+		name     string
+		tmplStr  string
+		data     any
+		expected string
+	}
+
+	cases := []directiveCase{
+		{
+			name:     "dict - crear y acceder a mapa",
+			tmplStr:  `{{ $m := dict "a" 1 "b" 2 }}{{ index $m "b" }}`,
+			expected: "2",
+		},
+		{
+			name:     "slice - construir slice y obtener longitud",
+			tmplStr:  `{{ $s := slice "x" "y" "z" }}{{ len $s }}`,
+			expected: "3",
+		},
+		{
+			name:     "contains - elemento presente",
+			tmplStr:  `{{ $s := slice 10 20 30 }}{{ contains $s 20 }}`,
+			expected: "true",
+		},
+		{
+			name:     "contains - elemento ausente",
+			tmplStr:  `{{ $s := slice "foo" "bar" }}{{ contains $s "baz" }}`,
+			expected: "false",
+		},
+		{
+			name:     "mod - resto de división",
+			tmplStr:  `{{ mod 7 3 }}`,
+			expected: "1",
+		},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Clonamos la plantilla base para no reusar el mismo objeto
+			clone, err := reg.Base.Clone()
+			if err != nil {
+				t.Fatalf("Clone() devolvió error: %v", err)
+			}
+
+			// Parseamos la cadena de prueba en el clone
+			tmpl, err := clone.Parse(tc.tmplStr)
+			if err != nil {
+				t.Fatalf("Parse(%q) devolvió error: %v", tc.name, err)
+			}
+
+			var buf bytes.Buffer
+			if err := tmpl.Execute(&buf, tc.data); err != nil {
+				t.Fatalf("Execute %q: %v", tc.name, err)
+			}
+
+			got := buf.String()
+			if got != tc.expected {
+				t.Errorf("%s: got = %q, want = %q", tc.name, got, tc.expected)
+			}
+		})
+	}
+
 }

@@ -70,10 +70,10 @@ func New(opt ...Option) (*Registry, error) {
 	for _, o := range opt {
 		o(&opts)
 	}
-
+	funcMap := mergeFuncMaps(opts.FuncMap, FuncMapDefault())
 	r := &Registry{
-		FuncMap:            mergeFuncMaps(opts.FuncMap, FuncMapDefault()),
-		Base:               rootTmpl,
+		FuncMap:            funcMap,
+		Base:               rootTmpl.Funcs(funcMap),
 		Dir:                opts.Dir,
 		Suffixes:           opts.Suffixes,
 		Tree:               make(map[string]string, 0),
