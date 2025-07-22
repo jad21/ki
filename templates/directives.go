@@ -28,6 +28,8 @@ func FuncMapDefault() template.FuncMap {
 		"max":        maxFunc,
 		"formatDate": formatDate,
 		"dic":        dict,
+		"slice":      slice,
+		"contains":   contains,
 	}
 }
 
@@ -124,4 +126,19 @@ func dict(v ...interface{}) map[string]interface{} {
 		m[key] = v[i+1]
 	}
 	return m
+}
+
+// slice permite escribir {{slice "a" "b" "c"}} en el template
+func slice(args ...interface{}) []interface{} {
+	return args
+}
+
+// Contains revisa si un slice de strings contiene un elemento
+func contains(haystack []string, needle string) bool {
+	for _, s := range haystack {
+		if s == needle {
+			return true
+		}
+	}
+	return false
 }
