@@ -1,6 +1,7 @@
 package ki
 
 import (
+	"bytes"
 	"context"
 	"encoding/csv"
 	"encoding/json"
@@ -120,6 +121,9 @@ func (s *Context) Text(code int, body string) {
 func (s *Context) Render(code int, name string, data any) error {
 	s.Writer.WriteHeader(code)
 	return s.App.TemplateEngine.ExecuteTemplate(s.Writer, name, data)
+}
+func (s *Context) RenderIn(in *bytes.Buffer, name string, data any) error {
+	return s.App.TemplateEngine.ExecuteTemplate(in, name, data)
 }
 
 // response standard for results like success
