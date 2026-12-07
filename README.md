@@ -194,6 +194,7 @@ app.PathPrefix("/public/").StaticFS(os.DirFS("./public"))
   `ctx.Text(200, "Hola mundo")`
 * **JSON:**
   `ctx.Json(200, ki.M{"key": "value"})`
+* **Respuesta estándar:** `ctx.Success("ok", body)` devuelve HTTP 200; para un código de éxito con cuerpo explícito, `ctx.Success("accepted", http.StatusAccepted, body)` devuelve HTTP 202 con el mismo sobre `meta`/`body`. Los códigos fuera de 2xx y los códigos 204/205 sin cuerpo se rechazan. Para errores, usar `ctx.Fail(code, err)`.
 * **Renderizar templates:**
   `ctx.Render(200, ki.M{"Name": "Ki"}, "template.html")`
 * **Redirecciones:**

@@ -126,14 +126,25 @@ func (s *Context) RenderIn(in *bytes.Buffer, name string, data any) error {
 	return s.App.TemplateEngine.ExecuteTemplate(in, name, data)
 }
 
-// response standard for results like success
+// Success sends the standard success envelope; optionally pass status then body.
 func (s *Context) Success(message string, args ...any) {
 	var body any
+	status := http.StatusOK
 	if len(args) == 1 {
 		body = args[0]
+	} else if len(args) == 2 {
+		if code, ok := args[0].(int); ok {
+			// JSON success needs a 2xx code that permits a response body.
+			if code < 200 || code > 299 || code == http.StatusNoContent || code == http.StatusResetContent {
+				s.Fail(http.StatusInternalServerError, fmt.Errorf("success_status_invalid"))
+				return
+			}
+			status = code
+			body = args[1]
+		}
 	}
 
-	s.JSON(http.StatusOK, H{
+	s.JSON(status, H{
 		"meta": H{
 			"success": true,
 			"message": message,
